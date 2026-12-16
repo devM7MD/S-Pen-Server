@@ -1,0 +1,20 @@
+# Rust build artifacts
+rustypen/server/target/
+rustypen/server/Cargo.lock
+
+# Android build artifacts
+rustypen/android/.gradle/
+rustypen/android/.idea/
+rustypen/android/.kotlin/
+rustypen/android/build/
+rustypen/android/app/build/
+rustypen/android/app/tmp/
+rustypen/android/local.properties
+
+# Server release binary (large)
+rustypen/server/target/x86_64-pc-windows-msvc/release/rustypen-server.exe
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121214">
+
+    <com.rustypen.app.PenView
+        android:id="@+id/penView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:id="@+id/connectionPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_margin="16dp"
+        android:background="#CC1E1E22"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp">
+
+        <EditText
+            android:id="@+id/hostInput"
+            android:layout_width="210dp"
+            android:layout_height="48dp"
+            android:autofillHints=""
+            android:backgroundTint="#77777D"
+            android:hint="Host"
+            android:inputType="textUri"
+            android:singleLine="true"
+            android:text="127.0.0.1"
+            android:textColor="#E0E0E0"
+            android:textColorHint="#9E9E9E" />
+
+        <EditText
+            android:id="@+id/portInput"
+            android:layout_width="76dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:autofillHints=""
+            android:backgroundTint="#77777D"
+            android:hint="Port"
+            android:inputType="number"
+            android:singleLine="true"
+            android:text="47474"
+            android:textColor="#E0E0E0"
+            android:textColorHint="#9E9E9E" />
+
+        <Button
+            android:id="@+id/connectButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_button_dark"
+            android:minWidth="92dp"
+            android:text="Connect"
+            android:textColor="#E0E0E0" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="Disconnected"
+            android:textColor="#EF5350" />
+    </LinearLayout>
+
+    <com.rustypen.app.StylusPassThroughImageButton
+        android:id="@+id/settingsButton"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
+        android:alpha="0.6"
+        android:background="@drawable/bg_settings_fab"
+        android:contentDescription="RustyPen settings"
+        android:padding="12dp"
+        android:src="@android:drawable/ic_menu_preferences"
+        android:tint="#E0E0E0"
+        android:visibility="gone" />
+</FrameLayout>
