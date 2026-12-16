@@ -22,7 +22,7 @@ RustyPen streams Samsung S Pen and Android stylus input from a tablet to a Windo
 ```
 ┌─────────────────────┐   ADB reverse    ┌──────────────────┐   InjectSynthetic  ┌──────────┐
 │  Android Tablet     │   tcp:47474      │  Windows Server  │   PointerInput     │ Windows  │
-│  (S Pen stylus)     │ ──────────────▶  │  (Rust binary)   │ ─────────────────▶ │ Apps     │
+│  (S Pen stylus)     │ ──────────────▶ │  (Rust binary)   │ ─────────────────▶ │ Apps     │
 │                     │                  │                  │                    │          │
 └─────────────────────┘                  └──────────────────┘                    └──────────┘
 ```
