@@ -1,8 +1,8 @@
-# RustyPen
+# S-Pen-Server
 
 **S Pen → Windows pen input bridge over USB (ADB)**
 
-RustyPen streams Samsung S Pen and Android stylus input from a tablet to a Windows PC over USB, injecting real pressure- and tilt-aware pen events into any Windows Ink-compatible application. It is designed as an open-source alternative to commercial solutions like VirtualTablet's USB mode.
+S-Pen-Server streams Samsung S Pen and Android stylus input from a tablet to a Windows PC over USB, injecting real pressure- and tilt-aware pen events into any Windows Ink-compatible application. It is designed as an open-source alternative to commercial solutions like VirtualTablet's USB mode.
 
 ---
 
@@ -47,19 +47,19 @@ RustyPen streams Samsung S Pen and Android stylus input from a tablet to a Windo
 ### 1. Server (Windows)
 
 ```powershell
-cd rustypen\server
+cd S-Pen-Server\server
 rustup target add x86_64-pc-windows-msvc
 cargo build --release --target x86_64-pc-windows-msvc
 ```
 
-The binary is at `target\x86_64-pc-windows-msvc\release\rustypen-server.exe`.
+The binary is at `target\x86_64-pc-windows-msvc\release\S-Pen-Server-server.exe`.
 
 ### 2. Android App
 
-Open `rustypen\android` in Android Studio, let Gradle sync, then build and install on your tablet:
+Open `S-Pen-Server\android` in Android Studio, let Gradle sync, then build and install on your tablet:
 
 ```powershell
-cd rustypen\android
+cd S-Pen-Server\android
 .\gradlew.bat :app:assembleDebug :app:installDebug
 ```
 
@@ -68,7 +68,7 @@ Or use Android Studio's Run button.
 ### 3. Setup ADB Tunnel
 
 ```powershell
-rustypen\scripts\run-all.ps1
+S-Pen-Server\scripts\run-all.ps1
 ```
 
 This script checks for `adb`, lists connected devices, sets up the reverse tunnel on port 47474, and starts the server.
@@ -77,14 +77,14 @@ This script checks for `adb`, lists connected devices, sets up the reverse tunne
 
 1. Enable **USB Debugging** on your tablet (Settings → Developer options).
 2. Connect the tablet via USB and approve the RSA prompt.
-3. Run `rustypen\scripts\run-all.ps1`.
-4. Open RustyPen on the tablet, enter the PC's address (`127.0.0.1`) and port (`47474`), then tap **Connect**.
+3. Run `S-Pen-Server\scripts\run-all.ps1`.
+4. Open S-Pen-Server on the tablet, enter the PC's address (`127.0.0.1`) and port (`47474`), then tap **Connect**.
 5. Select your target Windows monitor from the floating settings popup (gear icon).
 6. Focus a pen-aware application on Windows (Krita, Xournal++, OneNote, Edge PDF annotation, etc.) and draw on the tablet.
 
 ### Configuration
 
-The server creates `%APPDATA%\RustyPen\config.toml` automatically:
+The server creates `%APPDATA%\S-Pen-Server\config.toml` automatically:
 
 ```toml
 [mapping]
@@ -147,11 +147,11 @@ On connection, the server sends one newline-terminated JSON message with the ava
 - **No rotation auto-detection** — The app sends screen dimensions with every event, but the server does not automatically swap width/height on rotation. Reconnect after rotating the tablet for best results.
 - **Monitor names are device paths** — The monitor selector shows Windows device names (e.g., `\\.\DISPLAY1`) rather than manufacturer/model names.
 - **No tray icon or auto-start** — The server must be launched manually each session.
-- **Android foreground service** — The app requires a foreground notification ("RustyPen connected") to keep the TCP connection alive in the background.
+- **Android foreground service** — The app requires a foreground notification ("S-Pen-Server connected") to keep the TCP connection alive in the background.
 
 ## Supported Applications
 
-RustyPen injects input at the Windows pointer layer, so it works with any application that accepts pen input:
+S-Pen-Server injects input at the Windows pointer layer, so it works with any application that accepts pen input:
 
 - [Krita](https://krita.org/) — Digital painting (recommended)
 - [Xournal++](https://xournalpp.github.io/) — Handwritten notes
