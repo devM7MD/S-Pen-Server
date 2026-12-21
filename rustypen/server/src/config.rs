@@ -37,8 +37,18 @@ impl Default for Config {
 }
 
 pub fn default_config_path() -> Option<PathBuf> {
-    std::env::var_os("APPDATA")
-        .map(|appdata| PathBuf::from(appdata).join("RustyPen").join("config.toml"))
+    #[cfg(windows)]
+    {
+        std::env::var_os("APPDATA")
+            .map(|appdata| PathBuf::from(appdata).join("RustyPen").join("config.toml"))
+    }
+    #[cfg(not(windows))]
+    {
+        std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(PathBuf::from))
+            .map(|base| base.join(".config").join("RustyPen").join("config.toml"))
+    }
 }
 
 pub fn load(path: Option<&Path>) -> Result<Config> {

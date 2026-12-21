@@ -1,7 +1,11 @@
 mod config;
+#[cfg(target_os = "linux")]
+mod linux_pen;
 mod mapping;
+mod pen;
 mod protocol;
 mod smoothing;
+#[cfg(windows)]
 mod win_pen;
 
 use anyhow::{Context, Result};
@@ -18,7 +22,7 @@ use windows::Win32::UI::HiDpi::{
 };
 
 #[derive(Debug, Parser)]
-#[command(name = "rustypen-server", about = "S Pen to Windows pen input bridge")]
+#[command(name = "rustypen-server", about = "S Pen to desktop pen input bridge")]
 struct Args {
     #[arg(long, default_value_t = 47474)]
     port: u16,
@@ -42,44 +46,37 @@ async fn main() -> Result<()> {
         .with_env_filter(tracing_subscriber::EnvFilter::new(filter))
         .init();
 
-    #[cfg(not(windows))]
-    anyhow::bail!("rustypen-server can only run on Windows");
+    let config =
+        config::load(args.config.as_deref()).context("failed to load RustyPen configuration")?;
 
-    #[cfg(windows)]
-    {
-        let config = config::load(args.config.as_deref())
-            .context("failed to load RustyPen configuration")?;
+    let listener = TcpListener::bind(("0.0.0.0", args.port))
+        .await
+        .with_context(|| format!("failed to bind TCP port {}", args.port))?;
+    info!(
+        "RustyPen listening on 0.0.0.0:{} (UDP-like low-latency TCP mode)",
+        args.port
+    );
 
-        let listener = TcpListener::bind(("0.0.0.0", args.port))
-            .await
-            .with_context(|| format!("failed to bind TCP port {}", args.port))?;
-        info!(
-            "RustyPen listening on 0.0.0.0:{} (UDP-like low-latency TCP mode)",
-            args.port
-        );
+    let mut injector = pen::PenInjector::new(
+        pen::create_backend(config.mapping)?,
+        config.mapping,
+        config.smoothing,
+    );
 
-        let mut injector = win_pen::PenInjector::new(config.mapping, config.smoothing)
-            .context("failed to create synthetic pen device")?;
-
-        loop {
-            match listener.accept().await {
-                Ok((stream, peer)) => {
-                    info!("Android client connected from {peer}");
-                    if let Err(error) = handle_connection(stream, &mut injector).await {
-                        info!("Android client disconnected: {error}");
-                    }
+    loop {
+        match listener.accept().await {
+            Ok((stream, peer)) => {
+                info!("Android client connected from {peer}");
+                if let Err(error) = handle_connection(stream, &mut injector).await {
+                    info!("Android client disconnected: {error}");
                 }
-                Err(error) => error!("accept failed: {error}"),
             }
+            Err(error) => error!("accept failed: {error}"),
         }
     }
 }
 
-#[cfg(windows)]
-async fn handle_connection(
-    mut stream: TcpStream,
-    injector: &mut win_pen::PenInjector,
-) -> Result<()> {
+async fn handle_connection(mut stream: TcpStream, injector: &mut pen::PenInjector) -> Result<()> {
     stream.set_nodelay(true)?;
     let monitor_message = serde_json::json!({
         "type": "monitors",
