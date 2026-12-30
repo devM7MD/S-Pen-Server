@@ -22,7 +22,7 @@ use windows::Win32::UI::HiDpi::{
 };
 
 #[derive(Debug, Parser)]
-#[command(name = "rustypen-server", about = "S Pen to desktop pen input bridge")]
+#[command(name = "s-pen-server", about = "S Pen to desktop pen input bridge")]
 struct Args {
     #[arg(long, default_value_t = 47474)]
     port: u16,
@@ -47,13 +47,13 @@ async fn main() -> Result<()> {
         .init();
 
     let config =
-        config::load(args.config.as_deref()).context("failed to load RustyPen configuration")?;
+        config::load(args.config.as_deref()).context("failed to load S-Pen-Server configuration")?;
 
     let listener = TcpListener::bind(("0.0.0.0", args.port))
         .await
         .with_context(|| format!("failed to bind TCP port {}", args.port))?;
     info!(
-        "RustyPen listening on 0.0.0.0:{} (UDP-like low-latency TCP mode)",
+        "S-Pen-Server listening on 0.0.0.0:{} (UDP-like low-latency TCP mode)",
         args.port
     );
 

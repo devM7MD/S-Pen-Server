@@ -21,4 +21,4 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-Write-Host "Ready! Start RustyPen Server and connect the Android app."
+Write-Host "Ready! Start S-Pen-Server and connect the SPenServer app."

@@ -1,9 +1,9 @@
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
-$server = Join-Path $root "server\target\x86_64-pc-windows-msvc\release\rustypen-server.exe"
+$server = Join-Path $root "server\target\x86_64-pc-windows-msvc\release\s-pen-server.exe"
 
 if (-not (Test-Path $server)) {
-    $server = Join-Path $root "server\target\release\rustypen-server.exe"
+    $server = Join-Path $root "server\target\release\s-pen-server.exe"
 }
 if (-not (Test-Path $server)) {
     Write-Error "Server executable not found. Build it first: cd server; cargo build --release"
@@ -13,6 +13,6 @@ if (-not (Test-Path $server)) {
 & (Join-Path $PSScriptRoot "setup-adb.ps1")
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "Starting RustyPen server..."
+Write-Host "Starting S-Pen-Server..."
 Start-Process -FilePath $server
-Write-Host "Now open the RustyPen app on your tablet."
+Write-Host "Now open the SPenServer app on your tablet."

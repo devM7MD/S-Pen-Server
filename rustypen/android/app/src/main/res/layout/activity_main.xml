@@ -75,7 +75,7 @@
         android:layout_margin="16dp"
         android:alpha="0.6"
         android:background="@drawable/bg_settings_fab"
-        android:contentDescription="RustyPen settings"
+        android:contentDescription="SPenServer settings"
         android:padding="12dp"
         android:src="@android:drawable/ic_menu_preferences"
         android:tint="#E0E0E0"

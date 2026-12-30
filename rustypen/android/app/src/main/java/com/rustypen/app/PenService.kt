@@ -82,7 +82,7 @@ class PenService : Service() {
             PenStatusBroadcaster.publish(this, status)
             getSystemService(NotificationManager::class.java).notify(
                 1,
-                notification("RustyPen $status")
+                notification("SPenServer $status")
             )
         }
         tcpClient.monitorListener = { monitors, preserveAspect ->
@@ -91,7 +91,7 @@ class PenService : Service() {
         createNotificationChannel()
         val filter = IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED)
         registerReceiver(configurationReceiver, filter)
-        startForeground(1, notification("RustyPen disconnected"))
+        startForeground(1, notification("SPenServer disconnected"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -116,7 +116,7 @@ class PenService : Service() {
             manager.createNotificationChannel(
                 NotificationChannel(
                     "rustypen",
-                    "RustyPen connection",
+                    "SPenServer connection",
                     NotificationManager.IMPORTANCE_LOW
                 )
             )
