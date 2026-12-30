@@ -51,28 +51,28 @@ S-Pen-Server streams Samsung S Pen and Android stylus input from a tablet to a W
 Windows:
 
 ```powershell
-cd rustypen\server
+cd server
 rustup target add x86_64-pc-windows-msvc
 cargo build --release --target x86_64-pc-windows-msvc
 ```
 
-The binary is at `rustypen\server\target\x86_64-pc-windows-msvc\release\s-pen-server.exe`.
+The binary is at `server\target\x86_64-pc-windows-msvc\release\s-pen-server.exe`.
 
 Linux:
 
 ```sh
-cd rustypen/server
+cd server
 cargo build --release
 ```
 
-The binary is at `rustypen/server/target/release/s-pen-server`. The server needs read/write access to `/dev/uinput` — run it as root once, or add a udev rule (`KERNEL=="uinput", MODE="0660", GROUP="input"` plus your user in the `input` group).
+The binary is at `server/target/release/s-pen-server`. The server needs read/write access to `/dev/uinput` — run it as root once, or add a udev rule (`KERNEL=="uinput", MODE="0660", GROUP="input"` plus your user in the `input` group).
 
 ### 2. Android App
 
-Open `rustypen/android` in Android Studio, let Gradle sync, then build and install on your tablet:
+Open `android` in Android Studio, let Gradle sync, then build and install on your tablet:
 
 ```sh
-cd rustypen/android
+cd android
 ./gradlew :app:assembleDebug :app:installDebug
 ```
 
@@ -83,7 +83,7 @@ Or use Android Studio's Run button.
 Windows:
 
 ```powershell
-rustypen\scripts\run-all.ps1
+scripts\run-all.ps1
 ```
 
 This script checks for `adb`, lists connected devices, sets up the reverse tunnel on port 47474, and starts the server.
@@ -92,14 +92,14 @@ Linux:
 
 ```sh
 adb reverse tcp:47474 tcp:47474
-cd rustypen/server && ./target/release/s-pen-server
+cd server && ./target/release/s-pen-server
 ```
 
 ## Usage
 
 1. Enable **USB Debugging** on your tablet (Settings → Developer options).
 2. Connect the tablet via USB and approve the RSA prompt.
-3. Start the server (`rustypen\scripts\run-all.ps1` on Windows, `adb reverse` + the binary on Linux).
+3. Start the server (`scripts\run-all.ps1` on Windows, `adb reverse` + the binary on Linux).
 4. Open **SPenServer** on the tablet and tap **Start**.
 5. Select your target monitor from the floating settings popup (gear icon). On Linux, real monitors are listed when running under Hyprland; on other compositors there is a single "S-Pen-Server virtual display" entry covering the `[mapping]` rectangle.
 6. Focus a pen-aware application on the PC (Krita, Xournal++, OneNote, Edge PDF annotation, etc.) and draw on the tablet.

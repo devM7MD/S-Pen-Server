@@ -1,14 +1,14 @@
 # AGENTS.md
 
-S Pen → desktop (Windows/Linux) pen input bridge over USB/ADB. Project name "S-Pen-Server", phone app "SPenServer" (user-visible); internal names kept: package `com.rustypen.app`, config dir `RustyPen`, directory `rustypen/`. Three deliverables in `rustypen/`:
+S Pen → desktop (Windows/Linux) pen input bridge over USB/ADB. Project name "S-Pen-Server", phone app "SPenServer" (user-visible); internal names kept: package `com.rustypen.app`, config dir `RustyPen`. Three deliverables at the repo root:
 
-- `rustypen/server` — Rust (tokio) TCP server that injects synthetic pen input: `InjectSyntheticPointerInput` on Windows, a uinput virtual tablet device (libinput-visible) on Linux. Crate/binary: `s-pen-server`.
-- `rustypen/android` — Kotlin app (package `com.rustypen.app`) that captures stylus events and streams 24-byte packets over TCP.
-- `rustypen/scripts` — PowerShell helpers (`run-all.ps1`, `setup-adb.ps1`); Windows only. Linux runs `adb reverse` + the binary by hand.
+- `server/` — Rust (tokio) TCP server that injects synthetic pen input: `InjectSyntheticPointerInput` on Windows, a uinput virtual tablet device (libinput-visible) on Linux. Crate/binary: `s-pen-server`.
+- `android/` — Kotlin app (package `com.rustypen.app`) that captures stylus events and streams 24-byte packets over TCP.
+- `scripts/` — PowerShell helpers (`run-all.ps1`, `setup-adb.ps1`); Windows only. Linux runs `adb reverse` + the binary by hand.
 
 ## Commands
 
-Server (from `rustypen/server`):
+Server (from `server/`):
 
 ```sh
 cargo build --release --target x86_64-pc-windows-msvc   # deploy target (built on Windows)
@@ -23,13 +23,13 @@ Binary lands at `target/x86_64-pc-windows-msvc/release/s-pen-server.exe` (`run-a
 
 Server CLI: `s-pen-server [--port 47474] [--config <path>] [--verbose]` (verbose sets tracing filter to debug).
 
-Android (from `rustypen/android`): `./gradlew :app:assembleDebug` (+ `:app:installDebug`). compileSdk/targetSdk 35, minSdk 26, Java/Kotlin target 17.
+Android (from `android/`): `./gradlew :app:assembleDebug` (+ `:app:installDebug`). compileSdk/targetSdk 35, minSdk 26, Java/Kotlin target 17.
 
-Runtime (Windows): `rustypen/scripts/run-all.ps1` runs `setup-adb.ps1` (adb device check + `adb reverse tcp:47474 tcp:47474`) then starts the server. Re-run `setup-adb.ps1` after every USB reconnect — the reverse tunnel does not survive disconnects. Same `adb reverse` on Linux.
+Runtime (Windows): `scripts/run-all.ps1` runs `setup-adb.ps1` (adb device check + `adb reverse tcp:47474 tcp:47474`) then starts the server. Re-run `setup-adb.ps1` after every USB reconnect — the reverse tunnel does not survive disconnects. Same `adb reverse` on Linux.
 
 ## Protocol (duplicated in two files — keep in sync)
 
-`rustypen/server/src/protocol.rs` and `rustypen/android/.../PenProtocol.kt` encode/decode the same fixed 24-byte little-endian packet (magic `0x5053`, version 1). A change on one side without the other breaks the bridge.
+`server/src/protocol.rs` and `android/.../PenProtocol.kt` encode/decode the same fixed 24-byte little-endian packet (magic `0x5053`, version 1). A change on one side without the other breaks the bridge.
 
 - Last u16 (offset 22): lower 15 bits = monitor ID, high bit `0x8000` = stretch mode (set when `preserve_aspect == false`).
 - Pressure is 0–4096 on the wire; Windows scales to 0–1024, Linux to 0–1023.
@@ -47,5 +47,5 @@ Runtime (Windows): `rustypen/scripts/run-all.ps1` runs `setup-adb.ps1` (adb devi
 
 ## Source map
 
-- `rustypen/server/src/`: `main.rs` (TCP accept loop, connection handling), `protocol.rs` (packet parse), `pen.rs` (shared injector + `PenBackend` trait), `win_pen.rs` (Windows synthetic device, injection, monitor enumeration), `linux_pen.rs` (uinput virtual tablet), `mapping.rs` (normalized tablet → desktop coords, aspect preservation), `smoothing.rs` (One Euro filter), `config.rs` (load/validate/save).
-- `rustypen/android/.../com/rustypen/app/`: `PenProtocol.kt` (packet encode), `PenTcpClient.kt` (reconnecting socket, handshake, monitor JSON parsing), `PenView.kt` (MotionEvent capture, stylus-only filtering), `PenService.kt` (foreground service), `MainActivity.kt` (UI + monitor selector).
+- `server/src/`: `main.rs` (TCP accept loop, connection handling), `protocol.rs` (packet parse), `pen.rs` (shared injector + `PenBackend` trait), `win_pen.rs` (Windows synthetic device, injection, monitor enumeration), `linux_pen.rs` (uinput virtual tablet), `mapping.rs` (normalized tablet → desktop coords, aspect preservation), `smoothing.rs` (One Euro filter), `config.rs` (load/validate/save).
+- `android/.../com/rustypen/app/`: `PenProtocol.kt` (packet encode), `PenTcpClient.kt` (reconnecting socket, handshake, monitor JSON parsing), `PenView.kt` (MotionEvent capture, stylus-only filtering), `PenService.kt` (foreground service), `MainActivity.kt` (UI + monitor selector).

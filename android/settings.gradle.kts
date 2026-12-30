@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "RustyPen"
+rootProject.name = "S-Pen-Server"
 include(":app")
