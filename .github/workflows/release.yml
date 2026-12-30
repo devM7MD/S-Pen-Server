@@ -129,9 +129,11 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
             --title "$TAG" \
             --generate-notes
           gh release upload "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
             s-pen-server-linux \
             s-pen-server-windows.exe \
             spenserver-desktop-linux \
