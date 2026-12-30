@@ -1,8 +1,8 @@
 # AGENTS.md
 
-S Pen → desktop (Windows/Linux) pen input bridge over USB/ADB. Three deliverables in `rustypen/`:
+S Pen → desktop (Windows/Linux) pen input bridge over USB/ADB. Project name "S-Pen-Server", phone app "SPenServer" (user-visible); internal names kept: package `com.rustypen.app`, config dir `RustyPen`, directory `rustypen/`. Three deliverables in `rustypen/`:
 
-- `rustypen/server` — Rust (tokio) TCP server that injects synthetic pen input: `InjectSyntheticPointerInput` on Windows, a uinput virtual tablet device (libinput-visible) on Linux. Crate/binary: `rustypen-server`.
+- `rustypen/server` — Rust (tokio) TCP server that injects synthetic pen input: `InjectSyntheticPointerInput` on Windows, a uinput virtual tablet device (libinput-visible) on Linux. Crate/binary: `s-pen-server`.
 - `rustypen/android` — Kotlin app (package `com.rustypen.app`) that captures stylus events and streams 24-byte packets over TCP.
 - `rustypen/scripts` — PowerShell helpers (`run-all.ps1`, `setup-adb.ps1`); Windows only. Linux runs `adb reverse` + the binary by hand.
 
@@ -12,16 +12,16 @@ Server (from `rustypen/server`):
 
 ```sh
 cargo build --release --target x86_64-pc-windows-msvc   # deploy target (built on Windows)
-cargo build --release                                  # Linux binary: target/release/rustypen-server
+cargo build --release                                  # Linux binary: target/release/s-pen-server
 cargo test                                             # works on any host; platform deps are cfg-gated
 cargo check --target x86_64-pc-windows-msvc            # verify Windows backend from Linux (needs `rustup target add`)
 ```
 
 This host has distro cargo/rustc (Kali, `/usr/bin`) with **only the Linux target**; `~/.cargo/bin` has a rustup toolchain (stable, both `x86_64-unknown-linux-gnu` and `x86_64-pc-windows-msvc`, installed with `--no-modify-path`). Use `~/.cargo/bin/cargo` when the Windows target matters.
 
-Binary lands at `target/x86_64-pc-windows-msvc/release/rustypen-server.exe` (`run-all.ps1` falls back to `target/release/`).
+Binary lands at `target/x86_64-pc-windows-msvc/release/s-pen-server.exe` (`run-all.ps1` falls back to `target/release/`).
 
-Server CLI: `rustypen-server [--port 47474] [--config <path>] [--verbose]` (verbose sets tracing filter to debug).
+Server CLI: `s-pen-server [--port 47474] [--config <path>] [--verbose]` (verbose sets tracing filter to debug).
 
 Android (from `rustypen/android`): `./gradlew :app:assembleDebug` (+ `:app:installDebug`). compileSdk/targetSdk 35, minSdk 26, Java/Kotlin target 17.
 
@@ -39,10 +39,10 @@ Runtime (Windows): `rustypen/scripts/run-all.ps1` runs `setup-adb.ps1` (adb devi
 
 - **Backend split** (`pen.rs`): `PenFrame` (one mapped sample) + `PenBackend` trait (`monitors`, `begin_connection`, `end_connection`, `inject`, `inject_hover_if_idle`) + shared `PenInjector` (smoothing, mapping, monitor override, flags → frame). `win_pen.rs` = `WindowsPenBackend`, `linux_pen.rs` = `LinuxPenBackend`; `create_backend()` dispatches on cfg.
 - **Mapping default override** (`pen.rs`): if the config mapping is exactly `0,0,1920,1080` it is silently replaced with the selected monitor's bounds at runtime. A user-configured 1920×1080 at origin cannot be expressed.
-- **Linux backend** (`linux_pen.rs`): one virtual monitor (id 0, "RustyPen virtual display") derived from `[mapping]`. Emits `BTN_TOOL_PEN`/`BTN_TOUCH`/`BTN_STYLUS(2)` + `ABS_X/Y/PRESSURE/TILT_X/Y` + `BTN_TOOL_*` in one `emit()` per sample (kernel appends SYN_REPORT). ABS X/Y use the standard 0..32767 tablet range because libinput stretches the tablet area over the whole logical desktop; `to_abs()` converts mapping-relative desktop pixels back into that normalized space. Barrel buttons are only injected on Linux.
+- **Linux backend** (`linux_pen.rs`): monitors come from `hyprctl -j monitors all` when `HYPRLAND_INSTANCE_SIGNATURE` is set (JSON width/height are mode pixels — divide by scale for logical size; x/y are already logical), otherwise one virtual monitor (id 0, "RustyPen virtual display") derived from `[mapping]`. `desktop` = union bounding box of all monitors; `to_abs()` normalizes against that union. ABS axes declare resolution (3277 units/10 mm) or libinput rejects the tablet. Emits `BTN_TOOL_PEN`/`BTN_TOUCH`/`BTN_STYLUS(2)` + `ABS_X/Y/PRESSURE/TILT_X/Y` + `BTN_TOOL_*` in one `emit()` per sample (kernel appends SYN_REPORT). ABS X/Y use the standard 0..32767 tablet range because libinput stretches the tablet area over the whole logical desktop. Barrel buttons are only injected on Linux.
 - **uinput permissions**: `/dev/uinput` is root:root 0600 by default — root, or udev rule `KERNEL=="uinput", MODE="0660", GROUP="input"` + user in `input` group.
 - **Config** auto-creates at `%APPDATA%\RustyPen\config.toml` (Windows) or `$XDG_CONFIG_HOME/RustyPen/config.toml` / `~/.config/RustyPen/config.toml` (Linux). `[mapping]` + `[smoothing]`, One Euro filter, defaults `enabled=true, min_cutoff=15.0, beta=0.0005`. Override path with `--config`.
-- **Hover keepalive**: the server re-injects the last position every 50 ms while the pen is in range but idle (Linux skips it while in contact).
+- **Hover keepalive**: the server re-injects the last position every 50 ms while the pen is in range but idle (Linux skips it while in contact). AOSP delivers stylus hover via `View.onHoverEvent`, not `dispatchTouchEvent` — `PenView.kt` overrides `onHoverEvent` (plain `View` returns false unless clickable).
 - `Cargo.lock` is gitignored (no lockfile in the repo).
 
 ## Source map
