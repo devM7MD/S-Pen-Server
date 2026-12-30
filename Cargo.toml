@@ -1,0 +1,7 @@
+[workspace]
+members = ["server", "desktop"]
+resolver = "2"
+
+[profile.release]
+lto = true
+strip = true

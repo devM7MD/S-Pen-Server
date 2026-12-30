@@ -1,6 +1,6 @@
-# Rust build artifacts
-server/target/
-server/Cargo.lock
+# Rust build artifacts (any workspace member or root target dir)
+target/
+Cargo.lock
 
 # Android build artifacts
 android/.gradle/
@@ -10,9 +10,6 @@ android/build/
 android/app/build/
 android/app/tmp/
 android/local.properties
-
-# Server release binary (large)
-server/target/x86_64-pc-windows-msvc/release/s-pen-server.exe
 
 # OS files
 .DS_Store
