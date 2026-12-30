@@ -1,6 +1,6 @@
-# RustyPen
+# S-Pen-Server
 
-RustyPen is an open-source USB bridge that sends Samsung S Pen and Android stylus input from a tablet to Windows or Linux pen-aware applications with pressure and tilt support.
+S-Pen-Server is an open-source USB bridge that sends Samsung S Pen and Android stylus input from a tablet to Windows or Linux pen-aware applications with pressure and tilt support.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ rustup target add x86_64-pc-windows-msvc
 cargo build --release --target x86_64-pc-windows-msvc
 ```
 
-The server binary is written to `target\x86_64-pc-windows-msvc\release\rustypen-server.exe`.
+The server binary is written to `target\x86_64-pc-windows-msvc\release\s-pen-server.exe`.
 
 Linux:
 
@@ -30,7 +30,7 @@ cd rustypen/server
 cargo build --release
 ```
 
-The server binary is written to `target/release/rustypen-server`.
+The server binary is written to `target/release/s-pen-server`.
 
 ### Linux: uinput permissions
 
@@ -53,17 +53,17 @@ Open `rustypen\android` in Android Studio, allow Gradle to sync, then build and 
 
 1. Connect the tablet with USB and approve debugging.
 2. Rebuild the server and Android app after updates; the monitor picker requires both current versions.
-3. Windows: run `rustypen\scripts\run-all.ps1`. Linux: `adb reverse tcp:47474 tcp:47474`, then `./rustypen-server`.
-4. Open RustyPen on the tablet and tap **Start**.
-5. Choose the target PC monitor from the selector. On Linux there is a single "RustyPen virtual display" entry covering the `[mapping]` rectangle.
+3. Windows: run `rustypen\scripts\run-all.ps1`. Linux: `adb reverse tcp:47474 tcp:47474`, then `./s-pen-server`.
+4. Open **SPenServer** on the tablet and tap **Start**.
+5. Choose the target PC monitor from the selector. On Linux, real monitors are listed when running under Hyprland; other compositors show a single "S-Pen-Server virtual display" entry covering the `[mapping]` rectangle.
 6. Focus Krita, Xournal++, Edge PDF annotation, or another pen-aware app on the PC, then draw on the tablet.
 
 The server defaults to port `47474`. Re-run `setup-adb.ps1` whenever the USB cable is disconnected and reconnected.
-RustyPen opens in landscape. The mapping preserves the tablet's aspect ratio within the selected monitor, so the pen keeps the same scale horizontally and vertically; unused edges may remain when the display aspect ratios differ.
+SPenServer opens in landscape. The mapping preserves the tablet's aspect ratio within the selected monitor, so the pen keeps the same scale horizontally and vertically; unused edges may remain when the display aspect ratios differ.
 
-The monitor selector is populated by the Windows server at connection time. It displays Windows monitor device names (such as `\\.\DISPLAY1`) and resolutions. Restart the server after changing the connected monitor setup.
+The monitor selector is populated by the server at connection time. On Windows it displays Windows monitor device names (such as `\\.\DISPLAY1`) and resolutions; on Linux it lists the monitors detected by Hyprland, falling back to a single virtual display from `[mapping]` elsewhere. Restart the server after changing the connected monitor setup.
 
-RustyPen's white screen is an input capture surface, not a local drawing canvas. The PC drawing app must be focused to receive the injected pen input.
+SPenServer's white screen is an input capture surface, not a local drawing canvas. The PC drawing app must be focused to receive the injected pen input.
 
 ## Configuration
 

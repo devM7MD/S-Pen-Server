@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.SystemClock
 import android.util.AttributeSet
+import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import kotlin.math.PI
@@ -80,6 +81,60 @@ class PenView @JvmOverloads constructor(
             action,
             event.eventTime
         )
+        return true
+    }
+
+    override fun onHoverEvent(event: MotionEvent): Boolean {
+        // Hover is dispatched via dispatchHoverEvent -> onHoverEvent; it never
+        // travels through dispatchTouchEvent/onTouchEvent. The default View
+        // implementation only consumes hover for clickable views, so a plain
+        // View must handle it explicitly or the event is silently dropped.
+        val action = event.actionMasked
+        val pointerIndex = event.actionIndex
+
+        for (historicalIndex in 0 until event.historySize) {
+            sendPoint(
+                event,
+                pointerIndex,
+                event.getHistoricalX(pointerIndex, historicalIndex),
+                event.getHistoricalY(pointerIndex, historicalIndex),
+                event.getHistoricalPressure(pointerIndex, historicalIndex),
+                event.getHistoricalAxisValue(
+                    MotionEvent.AXIS_TILT,
+                    pointerIndex,
+                    historicalIndex
+                ),
+                event.getHistoricalAxisValue(
+                    MotionEvent.AXIS_ORIENTATION,
+                    pointerIndex,
+                    historicalIndex
+                ),
+                action,
+                event.getHistoricalEventTime(historicalIndex)
+            )
+        }
+
+        if (action != MotionEvent.ACTION_HOVER_MOVE) {
+            Log.d(
+                "RustyPen",
+                "hover ${if (action == MotionEvent.ACTION_HOVER_ENTER) "enter" else "exit"} " +
+                    "tool=${event.getToolType(pointerIndex)} " +
+                    "x=${event.getX(pointerIndex)} y=${event.getY(pointerIndex)}"
+            )
+        }
+
+        sendPoint(
+            event,
+            pointerIndex,
+            event.getX(pointerIndex),
+            event.getY(pointerIndex),
+            event.getPressure(pointerIndex),
+            event.getAxisValue(MotionEvent.AXIS_TILT, pointerIndex),
+            event.getAxisValue(MotionEvent.AXIS_ORIENTATION, pointerIndex),
+            action,
+            event.eventTime
+        )
+        // Consume so the framework tracks this view as the hover target.
         return true
     }
 

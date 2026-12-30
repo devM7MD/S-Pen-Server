@@ -1,8 +1,8 @@
-# RustyPen
+# S-Pen-Server
 
 **S Pen → desktop pen input bridge over USB (ADB)**
 
-RustyPen streams Samsung S Pen and Android stylus input from a tablet to a Windows or Linux PC over USB, injecting real pressure- and tilt-aware pen events into any pen-aware application. It is designed as an open-source alternative to commercial solutions like VirtualTablet's USB mode.
+S-Pen-Server streams Samsung S Pen and Android stylus input from a tablet to a Windows or Linux PC over USB, injecting real pressure- and tilt-aware pen events into any pen-aware application. It is designed as an open-source alternative to commercial solutions like VirtualTablet's USB mode.
 
 ---
 
@@ -12,7 +12,7 @@ RustyPen streams Samsung S Pen and Android stylus input from a tablet to a Windo
 - **Tilt detection** — cartesian tilt mapped from spherical coordinates
 - **Low latency** — TCP with Nagle's algorithm disabled over ADB reverse tunnel
 - **Windows + Linux hosts** — synthetic pointer injection (Windows) or a uinput virtual tablet device (Linux)
-- **Multi-monitor support** — select which Windows monitor receives pen input
+- **Multi-monitor support** — select which monitor receives pen input; real monitors are enumerated on Hyprland and on Windows
 - **Aspect-ratio preservation** — or stretch to fill the selected monitor
 - **One Euro smoothing** — configurable low-pass filter for jitter reduction without lag
 - **Hover cursor** — synthetic pen cursor follows the stylus in real time
@@ -56,7 +56,7 @@ rustup target add x86_64-pc-windows-msvc
 cargo build --release --target x86_64-pc-windows-msvc
 ```
 
-The binary is at `rustypen\server\target\x86_64-pc-windows-msvc\release\rustypen-server.exe`.
+The binary is at `rustypen\server\target\x86_64-pc-windows-msvc\release\s-pen-server.exe`.
 
 Linux:
 
@@ -65,7 +65,7 @@ cd rustypen/server
 cargo build --release
 ```
 
-The binary is at `rustypen/server/target/release/rustypen-server`. The server needs read/write access to `/dev/uinput` — run it as root once, or add a udev rule (`KERNEL=="uinput", MODE="0660", GROUP="input"` plus your user in the `input` group).
+The binary is at `rustypen/server/target/release/s-pen-server`. The server needs read/write access to `/dev/uinput` — run it as root once, or add a udev rule (`KERNEL=="uinput", MODE="0660", GROUP="input"` plus your user in the `input` group).
 
 ### 2. Android App
 
@@ -92,7 +92,7 @@ Linux:
 
 ```sh
 adb reverse tcp:47474 tcp:47474
-cd rustypen/server && ./target/release/rustypen-server
+cd rustypen/server && ./target/release/s-pen-server
 ```
 
 ## Usage
@@ -100,8 +100,8 @@ cd rustypen/server && ./target/release/rustypen-server
 1. Enable **USB Debugging** on your tablet (Settings → Developer options).
 2. Connect the tablet via USB and approve the RSA prompt.
 3. Start the server (`rustypen\scripts\run-all.ps1` on Windows, `adb reverse` + the binary on Linux).
-4. Open RustyPen on the tablet and tap **Start**.
-5. Select your target monitor from the floating settings popup (gear icon). On Linux there is a single "RustyPen virtual display" entry covering the `[mapping]` rectangle.
+4. Open **SPenServer** on the tablet and tap **Start**.
+5. Select your target monitor from the floating settings popup (gear icon). On Linux, real monitors are listed when running under Hyprland; on other compositors there is a single "S-Pen-Server virtual display" entry covering the `[mapping]` rectangle.
 6. Focus a pen-aware application on the PC (Krita, Xournal++, OneNote, Edge PDF annotation, etc.) and draw on the tablet.
 
 ### Configuration
@@ -122,7 +122,7 @@ min_cutoff = 15.0
 beta = 0.0005
 ```
 
-- **`[mapping]`** — Rectangle on the Windows desktop to map tablet coordinates into. The default uses the selected monitor's bounds. Set `preserve_aspect = false` to stretch the tablet image to fill the monitor completely.
+- **`[mapping]`** — Rectangle on the desktop to map tablet coordinates into. The default uses the selected monitor's bounds. Set `preserve_aspect = false` to stretch the tablet image to fill the monitor completely.
 - **`[smoothing]`** — One Euro filter parameters. Higher `min_cutoff` reduces lag but increases jitter. Lower `beta` makes the filter less responsive to fast movements. Set `enabled = false` for raw input.
 
 ## Wire Protocol
@@ -165,12 +165,12 @@ On connection, the server sends one newline-terminated JSON message with the ava
 
 - **USB only** — Wi-Fi latency is typically too high for comfortable drawing (>20ms). The ADB reverse tunnel over USB provides <10ms latency.
 - **Windows 10 1709+ required** — Uses `InjectSyntheticPointerInput` API, not available on Windows 7/8.
-- **Linux exposes one virtual monitor** — The monitor selector shows a single "RustyPen virtual display" covering the `[mapping]` rectangle, rather than enumerating real outputs.
+- **Linux monitor enumeration is Hyprland-only** — Under Hyprland the server enumerates real monitors via `hyprctl monitors all`. Other Wayland compositors and X11 fall back to a single "S-Pen-Server virtual display" covering the `[mapping]` rectangle.
 - **Single stylus** — Only one pen input stream is supported per connection.
 - **No rotation auto-detection** — The app sends screen dimensions with every event, but the server does not automatically swap width/height on rotation. Reconnect after rotating the tablet for best results.
 - **Monitor names are device paths** — The monitor selector shows Windows device names (e.g., `\\.\DISPLAY1`) rather than manufacturer/model names.
 - **No tray icon or auto-start** — The server must be launched manually each session.
-- **Android foreground service** — The app requires a foreground notification ("RustyPen connected") to keep the TCP connection alive in the background.
+- **Android foreground service** — The app requires a foreground notification ("SPenServer connected") to keep the TCP connection alive in the background.
 
 ## Supported Applications
 
@@ -183,6 +183,12 @@ Both backends inject at the system pointer/tablet layer, so they work with any a
 - Adobe Photoshop / Illustrator — With pen input enabled
 - Windows Ink Workspace — Built-in sketching
 - GNOME drawing apps on Linux via libinput tablet events (e.g. Rnote, drawing, Krita)
+
+## TODO
+
+- [ ] **Pen-typed font sharpness** — Text typed with the pen looks pixelated rather than crisp.
+- [ ] **Monitor enumeration for other compositors** — Hyprland has native enumeration via `hyprctl`; other Wayland compositors (and X11) fall back to the single `[mapping]` virtual display.
+- [ ] **Permanent udev rule** — Ship/install a `99-rustypen.rules` udev rule so `/dev/uinput` works without root or manual setup.
 
 ## License
 
